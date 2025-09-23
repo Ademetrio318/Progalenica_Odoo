@@ -1,20 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+
+  <!-- Acción de servidor: TIMBRAR -->
+  <record id="action_server_sicofi_stamp" model="ir.actions.server">
+    <field name="name">Timbrar Sicofi</field>
+    <field name="state">code</field>
+    <field name="model_id" ref="account.model_account_move"/>
+    <!-- Hace que aparezca en el menú Acción del formulario, y también lo usaremos con un botón -->
+    <field name="binding_model_id" ref="account.model_account_move"/>
+    <field name="code">action = records.action_sicofi_stamp()</field>
+  </record>
+
+  <!-- Acción de servidor: CANCELAR -->
+  <record id="action_server_sicofi_cancel" model="ir.actions.server">
+    <field name="name">Cancelar CFDI Sicofi</field>
+    <field name="state">code</field>
+    <field name="model_id" ref="account.model_account_move"/>
+    <field name="binding_model_id" ref="account.model_account_move"/>
+    <field name="code">action = records.action_sicofi_cancel()</field>
+  </record>
+
+  <!-- Inherit de la vista de factura -->
   <record id="view_move_form_sicofi_buttons" model="ir.ui.view">
     <field name="name">account.move.form.sicofi.buttons</field>
     <field name="model">account.move</field>
     <field name="inherit_id" ref="account.view_move_form"/>
     <field name="arch" type="xml">
+      <!-- Botones en el header (usan acciones, NO métodos directos) -->
       <xpath expr="//header" position="inside">
-        <button name="action_sicofi_stamp" type="object" string="Timbrar Sicofi"
+        <button type="action"
+                name="%(l10n_mx_edi_sicofi.action_server_sicofi_stamp)d"
+                string="Timbrar Sicofi"
                 class="oe_highlight"
                 attrs="{'invisible': ['|', ('move_type','not in',('out_invoice','out_refund')), ('state','!=','posted')]}"/>
-        <button name="action_sicofi_cancel" type="object" string="Cancelar CFDI Sicofi"
+
+        <button type="action"
+                name="%(l10n_mx_edi_sicofi.action_server_sicofi_cancel)d"
+                string="Cancelar CFDI Sicofi"
                 attrs="{'invisible': [('sicofi_uuid','=',False)]}"/>
       </xpath>
-      <xpath expr="//sheet//field[@name='invoice_date']" position="after">
-        <field name="sicofi_uuid" readonly="1"/>
+
+      <!-- Campo UUID en un grupo robusto -->
+      <xpath expr="//sheet" position="inside">
+        <group string="Sicofi">
+          <field name="sicofi_uuid" readonly="1"/>
+        </group>
       </xpath>
     </field>
   </record>
+
 </odoo>
+
 
